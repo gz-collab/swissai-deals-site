@@ -314,13 +314,33 @@ footer{background:#07080f;border-top:1px solid var(--line);padding:30px 0 max(30
 .ns6{grid-template-columns:repeat(3,1fr)}.rm5{grid-template-columns:repeat(6,1fr)}.rm5 .hw{grid-column:span 2}.rm5 .hw:nth-child(4){grid-column:2/span 2}.rm5 .hw:nth-child(5){grid-column:4/span 2}
 @media(max-width:1020px){.ns6,.rm5{grid-template-columns:1fr 1fr}.rm5 .hw,.rm5 .hw:nth-child(4),.rm5 .hw:nth-child(5){grid-column:auto}}
 @media(max-width:640px){.ns6,.rm5{grid-template-columns:1fr}}
+
+/* mobile menu + hyphenation (Allreal) */
+.mbtn{display:none}
+@media(max-width:1020px){
+ .hb{position:relative;flex-wrap:nowrap;height:64px;padding-top:0;gap:12px}
+ .mbtn{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;margin-left:auto;width:46px;height:46px;padding:0 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer}
+ .mbtn i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .25s}
+ .mbtn[aria-expanded=true] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+ .mbtn[aria-expanded=true] i:nth-child(2){opacity:0}
+ .mbtn[aria-expanded=true] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+ .lang{margin-left:0}
+ header.top .nav{display:none;position:absolute;left:0;right:0;top:100%;width:auto;order:0;margin:0;padding:10px 22px 18px;flex-direction:column;gap:4px;overflow:visible;mask-image:none;-webkit-mask-image:none;background:rgba(7,8,15,.97);border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(0,0,0,.45)}
+ header.top .nav.open{display:flex}
+ header.top .nav a{display:flex;width:100%;min-height:48px;padding:0 16px;border-radius:12px;font-size:1rem}
+}
+@media(max-width:640px){
+ h1,h2,h3,.h3l,p,li,td,th,.lead,.lead2,.note{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+ .player{width:100%}
+}
 </style>
 </head>
 <body>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 <header class="top"><div class="wrap hb">
  <a class="brand" href="https://swiss.ai" aria-label="SWISS.Ai"><img src="/assets/logo-white@2x.png" width="132" height="22" alt="SWISS.Ai"></a>
- <nav class="nav" aria-label="Sections"><a href="#lastmile"><span data-l="en">Last mile</span><span data-l="de">Letzte Meile</span></a><a href="#how"><span data-l="en">How it works</span><span data-l="de">So funktioniert es</span></a><a href="#strategies"><span data-l="en">Strategies</span><span data-l="de">Strategien</span></a><a href="#roadmap"><span data-l="en">Roadmap</span><span data-l="de">Roadmap</span></a><a href="#company"><span data-l="en">Company-wide AI</span><span data-l="de">KI im Unternehmen</span></a><a href="#partner"><span data-l="en">Partnership</span><span data-l="de">Partnerschaft</span></a><a href="#nextsteps"><span data-l="en">Next steps</span><span data-l="de">Nächste Schritte</span></a><a href="#contact"><span data-l="en">Contact</span><span data-l="de">Kontakt</span></a></nav>
+ <nav class="nav" id="secnav" aria-label="Sections"><a href="#lastmile"><span data-l="en">Last mile</span><span data-l="de">Letzte Meile</span></a><a href="#how"><span data-l="en">How it works</span><span data-l="de">So funktioniert es</span></a><a href="#strategies"><span data-l="en">Strategies</span><span data-l="de">Strategien</span></a><a href="#roadmap"><span data-l="en">Roadmap</span><span data-l="de">Roadmap</span></a><a href="#company"><span data-l="en">Company-wide AI</span><span data-l="de">KI im Unternehmen</span></a><a href="#partner"><span data-l="en">Partnership</span><span data-l="de">Partnerschaft</span></a><a href="#nextsteps"><span data-l="en">Next steps</span><span data-l="de">Nächste Schritte</span></a><a href="#contact"><span data-l="en">Contact</span><span data-l="de">Kontakt</span></a></nav>
+ <button class="mbtn" type="button" aria-expanded="false" aria-controls="secnav" aria-label="Menu"><i></i><i></i><i></i></button>
  <div class="lang" role="group" aria-label="Language"><button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="de" aria-pressed="false">DE</button></div>
 </div></header>
 
@@ -512,4 +532,11 @@ var bar=document.getElementById("prog"),tick=false;function upd(){var h=document
 window.addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
 })();
 </script>
+<script>(function(){var b=document.querySelector(".mbtn"),n=document.getElementById("secnav");if(!b||!n)return;
+function set(o){n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")}
+b.addEventListener("click",function(){set(!n.classList.contains("open"))});
+n.addEventListener("click",function(e){if(e.target.closest("a"))set(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+document.addEventListener("click",function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false)});
+})();</script>
 </body></html>

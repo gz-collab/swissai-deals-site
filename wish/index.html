@@ -28,20 +28,27 @@
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/config.js"></script>
 </head>
-<body>
+<body class="step-1">
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <header class="top">
   <a class="brand" href="https://swiss.ai" aria-label="SWISS.Ai"><img src="assets/logo-white.png" width="150" height="25" alt="SWISS.Ai"></a>
-  <nav class="lang" aria-label="Language">
-    <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
-    <span aria-hidden="true">|</span>
-    <button type="button" data-lang="de" aria-pressed="false">DE</button>
-  </nav>
+  <div class="top-right">
+    <ol class="steps" id="steps" aria-label="Steps">
+      <li data-step="1"><button type="button" class="step-btn"><span class="n">1</span><span class="lbl" id="st1">Pick or write a wish</span></button></li>
+      <li data-step="2"><button type="button" class="step-btn"><span class="n">2</span><span class="lbl" id="st2">Get your 2027 card</span></button></li>
+      <li data-step="3"><button type="button" class="step-btn"><span class="n">3</span><span class="lbl" id="st3">Share and see the globe</span></button></li>
+    </ol>
+    <nav class="lang" aria-label="Language">
+      <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </nav>
+  </div>
 </header>
 
 <main>
-  <section class="hero" id="hero">
+  <section class="stage" id="hero">
     <div class="hero-media" aria-hidden="true">
       <video id="heroVideo" muted loop playsinline autoplay preload="metadata" poster="assets/hero-poster.jpg">
         <source src="assets/hero-snow.webm" type="video/webm">
@@ -49,31 +56,41 @@
       </video>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <p class="eyebrow" id="greeting"></p>
-      <h1 id="t-headline">Make a wish for 2027</h1>
-      <div class="rule" aria-hidden="true"></div>
-      <p class="intro" id="t-intro"></p>
-      <a class="scroll-cue" href="#wish" id="t-cue">Make your wish</a>
-    </div>
-  </section>
-
-  <section class="wish" id="wish">
-    <div class="panel">
-      <h2 id="t-question">What is one thing you wish your business had more of in 2027?</h2>
-      <p class="hint" id="t-hint">Pick a wish or write your own.</p>
-      <div class="templates" id="templates" role="group" aria-labelledby="t-hint"></div>
-      <label class="sr" for="wishText" id="t-label">Your wish</label>
-      <textarea id="wishText" maxlength="200" rows="3" placeholder="Your wish for 2027…"></textarea>
-      <div class="wish-foot">
-        <span class="counter" id="counter">0 / 200</span>
-        <button type="button" class="btn primary" id="submitWish">Create my 2027 card</button>
+    <div class="stage-grid">
+      <div class="hero-inner">
+        <p class="eyebrow" id="greeting"></p>
+        <h1 id="t-headline">Make a wish for 2027</h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p class="intro" id="t-intro"></p>
+        <ol class="how" id="how">
+          <li><span class="n">1</span><span id="how1">Pick or write a wish</span></li>
+          <li><span class="n">2</span><span id="how2">Get your 2027 card</span></li>
+          <li><span class="n">3</span><span id="how3">Share and see the globe</span></li>
+        </ol>
+        <div class="hero-cta" id="heroCtaWrap">
+          <a class="btn primary big" href="#wish" id="heroCta">Make your wish</a>
+          <a class="cue" href="#wish" id="cue" aria-label="Scroll to the wish"><span class="cue-mouse" aria-hidden="true"></span></a>
+        </div>
+        <span id="t-cue" hidden>Make your wish</span>
       </div>
-      <p class="status" id="wishStatus" role="status" aria-live="polite"></p>
+
+      <div class="panel" id="wish" tabindex="-1">
+        <p class="step-tag"><span class="n">1</span><span id="tag1">Step 1 of 3</span></p>
+        <h2 id="t-question">What is one thing you wish your business had more of in 2027?</h2>
+        <p class="hint" id="t-hint">Pick a wish or write your own.</p>
+        <div class="templates" id="templates" role="group" aria-labelledby="t-hint"></div>
+        <label class="lbl-own" for="wishText" id="t-label">Your wish</label>
+        <textarea id="wishText" maxlength="200" rows="2" placeholder="Your wish for 2027…"></textarea>
+        <div class="wish-foot">
+          <span class="counter" id="counter">0 / 200</span>
+          <button type="button" class="btn primary big" id="submitWish">Create my 2027 card</button>
+        </div>
+        <p class="status" id="wishStatus" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
-  <section class="result" id="result" hidden>
+  <section class="result" id="result" hidden tabindex="-1">
     <div class="result-grid">
       <div class="card-wrap">
         <article class="card" id="card">
@@ -90,6 +107,7 @@
         </article>
       </div>
       <div class="result-side">
+        <p class="step-tag done"><span class="n">✓</span><span id="tag2">Step 2 of 3 · Your card is ready</span></p>
         <h2 id="t-card-title">Your 2027 card</h2>
         <p class="muted" id="t-card-note">Keep it, or share it with someone who might like it.</p>
         <div class="actions">
@@ -99,14 +117,17 @@
           <button type="button" class="btn quiet" id="again">Make another wish</button>
         </div>
         <p class="status" id="cardStatus" role="status" aria-live="polite"></p>
+        <a class="btn next" href="#globeSection" id="toGlobe">Next: see the snow globe of wishes ↓</a>
       </div>
     </div>
   </section>
 
-  <section class="globe-section" id="globeSection">
+  <section class="globe-section" id="globeSection" tabindex="-1">
     <div class="globe-copy">
+      <p class="step-tag"><span class="n">3</span><span id="tag3">Step 3 of 3</span></p>
       <h2 id="t-globe-title">The snow globe of wishes</h2>
       <p class="muted" id="t-globe-text">Wishes from businesses across Switzerland and beyond, floating together. Yours joins them, anonymously.</p>
+      <a class="btn quiet next" href="#share" id="toShare">Share this page ↓</a>
     </div>
     <div class="globe" id="globe">
       <img class="globe-img" src="assets/globe.webp" alt="A glass snow globe with snowy alpine peaks inside" width="900" height="900">
@@ -139,6 +160,10 @@
   <p id="t-privacy">Your wish is stored together with the date, language, chosen template and, if your link contains them, your first name and recipient code, so we can improve our work. The snow globe shows wishes anonymously.</p>
   <p><a href="https://swiss.ai">swiss.ai</a></p>
 </footer>
+
+<div class="sticky-cta" id="stickyCta" hidden>
+  <button type="button" class="btn primary big" id="stickyBtn">Make your wish</button>
+</div>
 
 <script src="assets/app.js"></script>
 </body>

@@ -39,6 +39,13 @@
       shareMsg: "Make a wish for 2027: a small New Year greeting from SWISS.Ai.",
       close: "Merry Christmas and a Happy New Year 2027 — Gregor Zebic and the SWISS.Ai team",
       cta: "Let's talk in January",
+      step: function (n) { return "Step " + n + " of 3"; },
+      st1: "Pick or write a wish", st2: "Get your 2027 card", st3: "Share and see the globe",
+      ready: "Step 2 of 3 · Your card is ready",
+      heroCta: "Make your wish",
+      toGlobe: "Next: see the snow globe of wishes ↓",
+      toShare: "Share this page ↓",
+      ownLabel: "Or write your own wish",
       privacy: "Your wish is stored together with the date, language, chosen template and, if your link contains them, your first name and recipient code, so we can improve our work. The snow globe shows wishes anonymously."
     },
     de: {
@@ -75,6 +82,13 @@
       shareMsg: "Wünschen Sie sich etwas für 2027: ein kleiner Neujahrsgruss von SWISS.Ai.",
       close: "Frohe Weihnachten und ein glückliches neues Jahr 2027 — Gregor Zebic und das SWISS.Ai Team",
       cta: "Lassen Sie uns im Januar sprechen",
+      step: function (n) { return "Schritt " + n + " von 3"; },
+      st1: "Wunsch wählen oder schreiben", st2: "Ihre 2027-Karte erhalten", st3: "Teilen und Schneekugel ansehen",
+      ready: "Schritt 2 von 3 · Ihre Karte ist bereit",
+      heroCta: "Wünschen Sie sich etwas",
+      toGlobe: "Weiter: die Schneekugel der Wünsche ansehen ↓",
+      toShare: "Diese Seite teilen ↓",
+      ownLabel: "Oder schreiben Sie Ihren eigenen Wunsch",
       privacy: "Ihr Wunsch wird zusammen mit Datum, Sprache, gewählter Vorlage und, falls Ihr Link sie enthält, Ihrem Vornamen und Empfängercode gespeichert, damit wir unsere Arbeit verbessern können. Die Schneekugel zeigt die Wünsche anonym."
     }
   };
@@ -199,6 +213,12 @@
     $("t-close").textContent = s.close;
     $("t-cta").textContent = s.cta;
     $("t-privacy").textContent = s.privacy;
+    ["st1", "st2", "st3"].forEach(function (k) { $(k).textContent = s[k]; $(k.replace("st", "how")).textContent = s[k]; });
+    $("tag1").textContent = s.step(1); $("tag2").textContent = s.ready; $("tag3").textContent = s.step(3);
+    $("heroCta").textContent = s.heroCta; $("stickyBtn").textContent = s.heroCta;
+    $("toGlobe").textContent = s.toGlobe; $("toShare").textContent = s.toShare;
+    $("t-label").textContent = s.ownLabel;
+    $("steps").setAttribute("aria-label", lang === "de" ? "Schritte" : "Steps");
     document.querySelectorAll(".lang button").forEach(function (b) {
       var on = b.getAttribute("data-lang") === lang;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -208,7 +228,7 @@
       if (tp0) { $("wishText").value = tp0[lang]; templateFilledText = tp0[lang]; updateCounter(); }
     }
     renderTemplates();
-    if (current) { $("c-festive").textContent = s.festive; }
+    if (current) { $("c-festive").textContent = s.festive; requestAnimationFrame(fitCard); }
     renderGlobe();
     setupShareLinks();
   }
@@ -267,7 +287,8 @@
     if (!text) { $("wishStatus").textContent = t().empty; $("wishText").focus(); return; }
     var edited = chosenTemplate !== "custom" && text !== templateFilledText;
     if (edited) chosenTemplate = "custom-edited:" + chosenTemplate;
-    var btn = $("submitWish"); btn.disabled = true;
+    var btn = $("submitWish"); btn.disabled = true; btn.classList.add("loading"); btn.setAttribute("aria-busy", "true");
+    var label = btn.textContent; btn.textContent = t().working;
     $("wishStatus").textContent = t().working;
     var fallback = localIdea(text, edited ? "custom" : chosenTemplate);
     var got = Promise.resolve(fallback);
@@ -282,11 +303,15 @@
       $("c-wish").textContent = "“" + text + "”";
       if (lang === "de") $("c-wish").textContent = "«" + text + "»";
       $("c-idea").textContent = res.idea;
+      requestAnimationFrame(fitCard);
       $("result").hidden = false;
       $("wishStatus").textContent = "";
-      btn.disabled = false;
+      btn.disabled = false; btn.classList.remove("loading"); btn.removeAttribute("aria-busy"); btn.textContent = t().submit;
       addMineToGlobe(text);
-      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+      submitted = true; document.body.classList.add("submitted");
+      setStep(2);
+      updateSticky();
+      goTo($("result"));
       if (API) {
         apiPost("/api/wishes", { wish: text, lang: lang, template: chosenTemplate, category: res.category, idea: res.idea, idea_source: res.source, name: name, c: code })
           .then(function (j) { if (j && j.globe) loadGlobe(); }).catch(function () {});
@@ -437,6 +462,84 @@
     tick();
   }
 
+  // Keep the card text inside the card: shrink the idea (then the wish) until it fits above the festive line
+  function fitCard() {
+    var card = $("card"), idea = $("c-idea"), wish = $("c-wish");
+    idea.style.fontSize = ""; wish.style.fontSize = "";
+    var limit = function () { return $("c-festive").getBoundingClientRect().top - 10; };
+    var size = parseFloat(getComputedStyle(idea).fontSize);
+    while (idea.getBoundingClientRect().bottom > limit() && size > 9) { size -= 0.5; idea.style.fontSize = size + "px"; }
+    var ws = parseFloat(getComputedStyle(wish).fontSize);
+    while (idea.getBoundingClientRect().bottom > limit() && ws > 14) { ws -= 1; wish.style.fontSize = ws + "px"; }
+  }
+  var fitTimer;
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (current) fitCard(); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (current) fitCard(); });
+
+  // Guided flow
+  var submitted = false;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function goTo(el) {
+    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    setTimeout(function () { try { el.focus({ preventScroll: true }); } catch (e) {} }, reduceMotion ? 0 : 650);
+  }
+  function setStep(n) {
+    document.body.classList.remove("step-1", "step-2", "step-3");
+    document.body.classList.add("step-" + n);
+    document.querySelectorAll(".steps li").forEach(function (li) {
+      var k = +li.getAttribute("data-step");
+      li.classList.toggle("current", k === n);
+      li.classList.toggle("done", k < n);
+      li.classList.toggle("locked", k > 1 && !submitted);
+      li.querySelector("button").setAttribute("aria-current", k === n ? "step" : "false");
+    });
+  }
+  function stepTarget(n) {
+    if (n === 1) return $("wish");
+    if (n === 2) return submitted ? $("result") : null;
+    return submitted ? $("globeSection") : null;
+  }
+  document.querySelectorAll(".steps li").forEach(function (li) {
+    li.querySelector("button").addEventListener("click", function () {
+      var el = stepTarget(+li.getAttribute("data-step"));
+      if (el) { goTo(el); if (el === $("wish")) setTimeout(function () { $("wishText").focus({ preventScroll: true }); }, 700); }
+    });
+  });
+  function toWish(e) {
+    if (e) e.preventDefault();
+    goTo($("wish"));
+    setTimeout(function () { $("wishText").focus({ preventScroll: true }); }, reduceMotion ? 0 : 700);
+  }
+  $("heroCta").addEventListener("click", toWish);
+  $("cue").addEventListener("click", toWish);
+  $("stickyBtn").addEventListener("click", toWish);
+  $("toGlobe").addEventListener("click", function (e) { e.preventDefault(); setStep(3); goTo($("globeSection")); });
+  $("toShare").addEventListener("click", function (e) { e.preventDefault(); goTo($("share")); });
+
+  // Sticky CTA on small screens: visible while the wish panel is below the fold and no wish is submitted yet
+  var sticky = $("stickyCta");
+  function updateSticky() {
+    var small = window.innerWidth <= 1023;
+    if (!small || submitted) { sticky.hidden = true; return; }
+    sticky.hidden = false;
+  }
+  window.addEventListener("scroll", updateSticky, { passive: true });
+  window.addEventListener("resize", updateSticky);
+
+  // Highlight the step in view
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = en.target.id;
+        if (id === "hero") setStep(submitted ? 2 : 1);
+        else if (id === "result") setStep(2);
+        else if (id === "globeSection" || id === "share") setStep(submitted ? 3 : 1);
+      });
+    }, { rootMargin: "-40% 0px -50% 0px" });
+    ["hero", "result", "globeSection", "share"].forEach(function (id) { io.observe($(id)); });
+  }
+
   // Events
   document.querySelectorAll(".lang button").forEach(function (b) {
     b.addEventListener("click", function () { lang = b.getAttribute("data-lang"); applyLang(); });
@@ -450,7 +553,7 @@
   $("downloadCard").addEventListener("click", downloadCard);
   $("copyCardLink").addEventListener("click", function () { copy(cardShareUrl(), $("cardStatus")); });
   $("copyCardText").addEventListener("click", function () { copy(cardText(), $("cardStatus")); });
-  $("again").addEventListener("click", function () { $("wishText").value = ""; chosenTemplate = "custom"; updateCounter(); renderTemplates(); $("wish").scrollIntoView({ behavior: "smooth" }); $("wishText").focus(); });
+  $("again").addEventListener("click", function () { $("wishText").value = ""; chosenTemplate = "custom"; templateFilledText = ""; updateCounter(); renderTemplates(); submitted = false; document.body.classList.remove("submitted"); updateSticky(); setStep(1); goTo($("wish")); setTimeout(function () { $("wishText").focus({ preventScroll: true }); }, 700); });
   $("copyPageLink").addEventListener("click", function () { copy(SHARE_URL, $("shareStatus")); });
   if (navigator.share) {
     $("nativeShare").hidden = false;
@@ -465,5 +568,7 @@
   updateCounter();
   loadGlobe();
   snowfall();
+  setStep(1);
+  updateSticky();
   restoreShared();
 })();

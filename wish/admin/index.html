@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wishes 2027 · feedback</title>
+<style>
+body{margin:0;background:#05080f;color:#f4f6fa;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;padding:28px}
+h1{font-weight:500;font-size:26px;margin:0 0 16px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input{background:#0c1220;border:1px solid #334;color:#fff;border-radius:8px;padding:10px 12px;font:inherit;min-width:260px}
+button{background:#fff;color:#07090f;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #223;padding:7px 8px;text-align:left;vertical-align:top}
+th{color:#b9c2d3;font-weight:600}
+.muted{color:#b9c2d3}
+</style>
+</head>
+<body>
+<h1>Wishes 2027 · feedback</h1>
+<p class="muted">Private read-out. Enter the admin token. It is kept only for this browser tab.</p>
+<div class="bar">
+  <input id="tok" type="password" placeholder="Admin token" autocomplete="off">
+  <button id="load" type="button">Load wishes</button>
+  <button id="csv" type="button">Download CSV</button>
+</div>
+<p id="st" class="muted"></p>
+<div id="out"></div>
+<script src="../assets/config.js"></script>
+<script>
+(function(){
+  var API = ((window.WISH_CONFIG||{}).api||"").replace(/\/$/, "");
+  var rows = [];
+  function token(){ return document.getElementById("tok").value.trim(); }
+  function st(m){ document.getElementById("st").textContent = m; }
+  function load(){
+    if(!API) return st("The API is not connected yet.");
+    if(!token()) return st("Enter the admin token.");
+    st("Loading…");
+    fetch(API + "/admin/export?format=json", { headers: { Authorization: "Bearer " + token() } }).then(function(r){
+      if(r.status === 401) throw new Error("Wrong token.");
+      if(!r.ok) throw new Error("Error " + r.status);
+      return r.json();
+    }).then(function(j){
+      rows = j.wishes || [];
+      st(rows.length + " wishes");
+      var cols = ["created_at","wish","lang","template","category","idea","idea_source","name","code","public"];
+      var h = "<table><tr>" + cols.map(function(c){return "<th>"+c+"</th>";}).join("") + "</tr>";
+      rows.forEach(function(r){ h += "<tr>" + cols.map(function(c){ var d=document.createElement("td"); d.textContent = r[c]==null?"":r[c]; return d.outerHTML; }).join("") + "</tr>"; });
+      document.getElementById("out").innerHTML = h + "</table>";
+    }).catch(function(e){ st(e.message); });
+  }
+  function csv(){
+    if(!API || !token()) return st("Enter the admin token first.");
+    fetch(API + "/admin/export", { headers: { Authorization: "Bearer " + token() } }).then(function(r){
+      if(!r.ok) throw new Error(r.status === 401 ? "Wrong token." : "Error " + r.status);
+      return r.blob();
+    }).then(function(b){ var a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="wishes-2027.csv"; a.click(); }).catch(function(e){ st(e.message); });
+  }
+  document.getElementById("load").addEventListener("click", load);
+  document.getElementById("csv").addEventListener("click", csv);
+})();
+</script>
+</body>
+</html>

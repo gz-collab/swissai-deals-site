@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Make a wish for 2027 · SWISS.Ai</title>
+<meta name="description" content="Make a wish for your business in 2027 and receive a personal 2027 card with a practical AI idea. Merry Christmas and a Happy New Year from SWISS.Ai.">
+<link rel="canonical" href="https://swissai.deals/wish/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SWISS.Ai">
+<meta property="og:url" content="https://swissai.deals/wish/">
+<meta property="og:title" content="Make a wish for 2027 · SWISS.Ai">
+<meta property="og:description" content="Make a wish for your business in 2027 and receive a personal 2027 card with a practical AI idea. Merry Christmas and a Happy New Year from SWISS.Ai.">
+<meta property="og:image" content="https://swissai.deals/wish/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A snowy Swiss alpine night with a warmly lit mountain chalet">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_CH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make a wish for 2027 · SWISS.Ai">
+<meta name="twitter:description" content="Make a wish for your business in 2027 and receive a personal 2027 card with a practical AI idea.">
+<meta name="twitter:image" content="https://swissai.deals/wish/assets/og-image.jpg">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/hero-poster.jpg">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="https://swiss.ai" aria-label="SWISS.Ai"><img src="assets/logo-white.png" width="150" height="25" alt="SWISS.Ai"></a>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="en" class="on" aria-pressed="true">EN</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-lang="de" aria-pressed="false">DE</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero-media" aria-hidden="true">
+      <video id="heroVideo" muted loop playsinline autoplay preload="metadata" poster="assets/hero-poster.jpg">
+        <source src="assets/hero-snow.webm" type="video/webm">
+        <source src="assets/hero-snow.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow" id="greeting"></p>
+      <h1 id="t-headline">Make a wish for 2027</h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="intro" id="t-intro"></p>
+      <a class="scroll-cue" href="#wish" id="t-cue">Make your wish</a>
+    </div>
+  </section>
+
+  <section class="wish" id="wish">
+    <div class="panel">
+      <h2 id="t-question">What is one thing you wish your business had more of in 2027?</h2>
+      <p class="hint" id="t-hint">Pick a wish or write your own.</p>
+      <div class="templates" id="templates" role="group" aria-labelledby="t-hint"></div>
+      <label class="sr" for="wishText" id="t-label">Your wish</label>
+      <textarea id="wishText" maxlength="200" rows="3" placeholder="Your wish for 2027…"></textarea>
+      <div class="wish-foot">
+        <span class="counter" id="counter">0 / 200</span>
+        <button type="button" class="btn primary" id="submitWish">Create my 2027 card</button>
+      </div>
+      <p class="status" id="wishStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="result-grid">
+      <div class="card-wrap">
+        <article class="card" id="card">
+          <img class="card-bg" src="assets/card-bg.webp" alt="" aria-hidden="true">
+          <div class="card-body">
+            <img class="card-logo" src="assets/logo-white.png" alt="SWISS.Ai">
+            <p class="card-kicker" id="c-kicker">My wish for 2027</p>
+            <p class="card-wish" id="c-wish"></p>
+            <div class="card-rule" aria-hidden="true"></div>
+            <p class="card-idea-label" id="c-idea-label">A practical idea</p>
+            <p class="card-idea" id="c-idea"></p>
+            <p class="card-festive" id="c-festive"></p>
+          </div>
+        </article>
+      </div>
+      <div class="result-side">
+        <h2 id="t-card-title">Your 2027 card</h2>
+        <p class="muted" id="t-card-note">Keep it, or share it with someone who might like it.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="downloadCard">Download as image</button>
+          <button type="button" class="btn" id="copyCardLink">Copy share link</button>
+          <button type="button" class="btn" id="copyCardText">Copy text</button>
+          <button type="button" class="btn quiet" id="again">Make another wish</button>
+        </div>
+        <p class="status" id="cardStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="globe-section" id="globeSection">
+    <div class="globe-copy">
+      <h2 id="t-globe-title">The snow globe of wishes</h2>
+      <p class="muted" id="t-globe-text">Wishes from businesses across Switzerland and beyond, floating together. Yours joins them, anonymously.</p>
+    </div>
+    <div class="globe" id="globe">
+      <img class="globe-img" src="assets/globe.webp" alt="A glass snow globe with snowy alpine peaks inside" width="900" height="900">
+      <div class="globe-wishes" id="globeWishes" aria-live="off"></div>
+    </div>
+  </section>
+
+  <section class="share" id="share">
+    <h2 id="t-share-title">Share this page</h2>
+    <p class="muted" id="t-share-text">Know someone who would enjoy making a wish for 2027?</p>
+    <div class="share-row" id="shareRow">
+      <button type="button" class="btn primary" id="nativeShare" hidden>Share…</button>
+      <a class="btn" id="shareLinkedIn" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" id="shareX" target="_blank" rel="noopener">X</a>
+      <a class="btn" id="shareFacebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn" id="shareWhatsApp" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" class="btn" id="copyPageLink">Copy link</button>
+    </div>
+    <p class="status" id="shareStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="close">
+    <div class="rule" aria-hidden="true"></div>
+    <p class="close-line" id="t-close">Merry Christmas and a Happy New Year 2027 — Gregor Zebic and the SWISS.Ai team</p>
+    <a class="btn quiet cta" href="https://swiss.ai" id="t-cta">Let's talk in January</a>
+  </section>
+</main>
+
+<footer>
+  <p id="t-privacy">Your wish is stored together with the date, language, chosen template and, if your link contains them, your first name and recipient code, so we can improve our work. The snow globe shows wishes anonymously.</p>
+  <p><a href="https://swiss.ai">swiss.ai</a></p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

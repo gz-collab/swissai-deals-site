@@ -46,7 +46,8 @@
       toGlobe: "Next: see the snow globe of wishes ↓",
       toShare: "Share this page ↓",
       ownLabel: "Or write your own wish",
-      privacy: "Your wish is stored together with the date, language, chosen template and, if your link contains them, your first name and recipient code, so we can improve our work. The snow globe shows wishes anonymously."
+      privacy: "Privacy: SWISS.Ai (AI Powerhouse Swiss AG, Zug) stores your wish, the idea on your card, the language, the time and, if your link contains them, your first name and recipient code, for this seasonal campaign and to improve our work. Your wish may appear anonymously in the snow globe. IP addresses are kept only as salted hashes to limit misuse.",
+      privacy2: "You can ask for deletion at any time via", privacyLink: "Privacy Policy", privacyHref: "https://swiss.ai/privacy",
     },
     de: {
       title: "Wünschen Sie sich etwas für 2027 · SWISS.Ai",
@@ -89,7 +90,8 @@
       toGlobe: "Weiter: die Schneekugel der Wünsche ansehen ↓",
       toShare: "Diese Seite teilen ↓",
       ownLabel: "Oder schreiben Sie Ihren eigenen Wunsch",
-      privacy: "Ihr Wunsch wird zusammen mit Datum, Sprache, gewählter Vorlage und, falls Ihr Link sie enthält, Ihrem Vornamen und Empfängercode gespeichert, damit wir unsere Arbeit verbessern können. Die Schneekugel zeigt die Wünsche anonym."
+      privacy: "Datenschutz: SWISS.Ai (AI Powerhouse Swiss AG, Zug) speichert Ihren Wunsch, die Idee auf Ihrer Karte, die Sprache, den Zeitpunkt und, falls Ihr Link sie enthält, Ihren Vornamen und Empfängercode für diese saisonale Aktion und zur Verbesserung unserer Arbeit. Ihr Wunsch kann anonym in der Schneekugel erscheinen. IP-Adressen werden nur als gesalzene Hashwerte gespeichert, um Missbrauch zu begrenzen.",
+      privacy2: "Sie können jederzeit die Löschung verlangen über", privacyLink: "Datenschutzerklärung", privacyHref: "https://swiss.ai/de/datenschutz",
     }
   };
 
@@ -213,6 +215,8 @@
     $("t-close").textContent = s.close;
     $("t-cta").textContent = s.cta;
     $("t-privacy").textContent = s.privacy;
+    $("t-privacy2").textContent = s.privacy2;
+    $("privacyLink").textContent = s.privacyLink; $("privacyLink").href = s.privacyHref;
     ["st1", "st2", "st3"].forEach(function (k) { $(k).textContent = s[k]; $(k.replace("st", "how")).textContent = s[k]; });
     $("tag1").textContent = s.step(1); $("tag2").textContent = s.ready; $("tag3").textContent = s.step(3);
     $("heroCta").textContent = s.heroCta; $("stickyBtn").textContent = s.heroCta;
@@ -521,7 +525,8 @@
   function updateSticky() {
     var small = window.innerWidth <= 1023;
     if (!small || submitted) { sticky.hidden = true; return; }
-    sticky.hidden = false;
+    var fr = document.querySelector("footer").getBoundingClientRect();
+    sticky.hidden = fr.top < window.innerHeight;
   }
   window.addEventListener("scroll", updateSticky, { passive: true });
   window.addEventListener("resize", updateSticky);
